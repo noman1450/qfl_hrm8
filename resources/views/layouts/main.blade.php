@@ -410,6 +410,11 @@
                                                     Id Card Print</a></li>
                                         @endcan
 
+                                    
+                                            <li {!! Request::is('last_promotion_create') ? '     class="active"' : null !!}>
+                                                <a href="{{URL::to('last_promotion_create')}}"> <i class="fa fa-circle-o"></i>Last Promotion</a></li>
+                                      
+
                                         @can('EmployeeCustomFilter')
 
                                          <li {!! Request::is('custom_filter*') ? '     class="active"' : null !!}>

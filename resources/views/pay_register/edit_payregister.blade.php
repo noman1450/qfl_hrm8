@@ -22,7 +22,7 @@
         <div class="form-group has-feedback {{ $errors->has('total_present') ? ' has-error' : '' }} col-lg-3 col-md-12 col-xs-12">
             <div class="col-lg-12 col-md-12 col-xs-12">
                 <label>Payable Days</label>
-                <input  class="form-control" type="text" id="total_present" name="total_present"  value="{{$master_data->total_present}}" required readonly>
+                <input  class="form-control" type="text" id="total_present" name="total_present"  value="{{$master_data->total_present}}" required >
 
                 <label id="att_deduct_amt" style="color: red; font-weight: bold; "></label>
             </div>
@@ -31,7 +31,7 @@
         <div class="form-group has-feedback {{ $errors->has('salary_amount') ? ' has-error' : '' }} col-lg-3 col-md-12 col-xs-12">
             <div class="col-lg-12 col-md-12 col-xs-12">
                 <label>Basic/Gross Salary</label>
-                <input  class="form-control" type="number" id="salary_amount" name="salary_amount"  value="{{$master_data->salary_amount}}" required readonly>
+                <input  class="form-control" type="number" id="salary_amount" name="salary_amount"  value="{{$master_data->salary_amount}}" required  readonly>
 
                 @if ($errors->has('salary_amount'))
                     <span class="help-block">

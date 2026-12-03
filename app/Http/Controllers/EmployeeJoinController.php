@@ -267,7 +267,7 @@ class EmployeeJoinController extends Controller
         }
 
         $joining_date       = date('Y-m-d', strtotime(str_replace('/', '-', $request->joining_date)));
-        $confirmation_date  = date('Y-m-d', strtotime(str_replace('/', '-', $request->confirmation_date)));
+        $confirmation_date  = $request->confirmation_date ? date('Y-m-d', strtotime(str_replace('/', '-', $request->confirmation_date))) : null;
         $currentdate        = date('Y-m-d');
 
         $employeejobinfo = HrmEmployeeJobInfo::where('hrm_employee_id', $request->employee_name)->first();
