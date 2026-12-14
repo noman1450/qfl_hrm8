@@ -433,7 +433,7 @@ class SalaryProcessController extends Controller
                             WHERE pay_register.apply_for=1");
 
                      }
-       
+
 
         // dd("working...");
 
