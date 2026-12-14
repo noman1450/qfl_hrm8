@@ -2957,7 +2957,7 @@ public function bonus_topSheet (Request $request)
             // $current_month  = " AND a.hrm_month_id=". $month . " AND a.year_id=". $year . " " ;
             // $previous_month = " AND  a.hrm_month_id=". $previousM . " AND a.year_id=". $previousY . "";
 
-            $report_path   = Config::get('configaration.report_path').'hrm_monthly_ot_top_sheet';
+            $report_path   = Config::get('configaration.report_path').'hrm_monthly_ot_top_sheet_latest';
             $title =  "O.T Top Sheet Month of ".$month_name."- $year ";
         }elseif($request->report_for==3){
 

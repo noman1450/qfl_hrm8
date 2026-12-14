@@ -436,6 +436,7 @@
                     },
                     data: {
                         punch_date: $("#process_date").val(),
+                        date_from: $("#date_from").val(),
                         location: location_id,
                         department_id: department_id,
                         designation_id: designation_id,
@@ -585,8 +586,14 @@
                                     {
                                         "data": null,
                                         "mRender": function(data, type, full) {
-                                            return '<label>' + full.last_increment_note + '</label>' +
-                                                   '<input type="hidden" name="last_increment_note[' + full.id + ']" value="' + full.last_increment_note + '">';
+                                            var duration = full.last_increment_duration
+                                                ? '<br><span class="last-inc-duration">Duration: ' + full.last_increment_duration + '</span>'
+                                                : '';
+                                            var hiddenNote = full.last_increment_duration
+                                                ? full.last_increment_note + ' | Duration: ' + full.last_increment_duration
+                                                : full.last_increment_note;
+                                            return '<label>' + full.last_increment_note + duration + '</label>' +
+                                                   '<input type="hidden" name="last_increment_note[' + full.id + ']" value="' + hiddenNote + '">';
                                         }
                                     }
                             ],
