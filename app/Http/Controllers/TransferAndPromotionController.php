@@ -99,6 +99,7 @@ class TransferAndPromotionController extends Controller
 
         $user_id=Auth::user()->id;
         $plant_list=DB::SELECT("SELECT
+                            a.id,
                             bb.id as employee_id,
                             CONCAT(bb.employee_name,'|',b.employee_code) as employee_name,
                             bb.Images,
@@ -804,6 +805,77 @@ class TransferAndPromotionController extends Controller
         $request->session()->flash('alert-success', 'data has been successfully added!');
         return Redirect::to('last_promotion_create');
 
+    }
+
+    public function last_promotion_edit_data(Request $request)
+    {
+        $data = DB::select("SELECT
+                            a.id,
+                            a.hrm_employee_id,
+                            DATE_FORMAT(a.promotion_date,'%d-%m-%Y') as promotion_date,
+                            bb.employee_name,
+                            d.depertment_name,
+                            e.alis
+                        FROM
+                            hrm_last_promotion a
+                                JOIN
+                            hrm_employee bb ON a.hrm_employee_id = bb.id
+                                JOIN
+                            hrm_employee_job_info b ON a.hrm_employee_id = b.hrm_employee_id
+                                AND b.employee_activity=1
+                                JOIN
+                            hrm_depertment d ON b.hrm_depertment_id = d.id
+                                JOIN
+                            hrm_designation e ON b.hrm_designation_id = e.id
+                        WHERE a.id = ".$request->id." LIMIT 1");
+
+        return json_encode($data[0]);
+    }
+
+    public function last_promotion_data_update(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'promotion_date'    => 'required',
+            'employee_name'     => 'required',
+            'last_promotion_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return Redirect()->back()
+                        ->withErrors($validator)
+                        ->withInput();
+        }
+
+        $promotion_date = date('Y-m-d', strtotime(str_replace('/', '-', $request->promotion_date)));
+
+        $check_data = DB::select("SELECT id FROM hrm_last_promotion WHERE hrm_employee_id=$request->employee_name AND promotion_date='$promotion_date' AND id != $request->last_promotion_id ");
+
+        if(!empty($check_data)){
+            $request->session()->flash('alert-danger', 'Sorry This date has been already Insert, Please Check!');
+            return redirect('last_promotion_create');
+        }
+
+        $update_employee_activity = HrmLastPromotion::find($request->last_promotion_id);
+        $update_employee_activity->hrm_employee_id  = $request->employee_name;
+        $update_employee_activity->promotion_date   = $promotion_date;
+        $update_employee_activity->save();
+
+        $request->session()->flash('alert-success', 'data has been successfully updated!');
+        return Redirect::to('last_promotion_create');
+    }
+
+    public function last_promotion_delete(Request $request, $id)
+    {
+        $delete_data = HrmLastPromotion::find($id);
+
+        if(!empty($delete_data)){
+            $delete_data->delete();
+            $request->session()->flash('alert-success', 'data has been successfully deleted!');
+        }else{
+            $request->session()->flash('alert-danger', 'Sorry Data not found, Please Check!');
+        }
+
+        return Redirect::to('last_promotion_create');
     }
 
     /**

@@ -12,7 +12,7 @@
 }
 
 {
-  "name": "QIL HRM 8",
+  "name": "QIAL HRM 8",
   "host": "27.147.217.132",
   "protocol": "sftp",
   "port": 22,
@@ -49,3 +49,70 @@
    "useTempFile": false,
    "openSsh": false
 }
+
+{
+   "name": "qil HRM",
+   "host": "27.147.217.132",
+   "protocol": "sftp",
+   "port": 22,
+   "username": "qgroup",
+   "password": "ZvNlmzArhdmTfYMB+fPlqg==",
+   "remotePath": "/var/www/qil/",
+   "uploadOnSave": false,
+   "useTempFile": false,
+   "openSsh": false
+}
+
+{
+   "name": "qal HRM",
+   "host": "27.147.217.132",
+   "protocol": "sftp",
+   "port": 22,
+   "username": "qgroup",
+   "password": "ZvNlmzArhdmTfYMB+fPlqg==",
+   "remotePath": "/var/www/qal/",
+   "uploadOnSave": false,
+   "useTempFile": false,
+   "openSsh": false
+}
+
+{
+   "name": "qbl HRM",
+   "host": "27.147.217.132",
+   "protocol": "sftp",
+   "port": 22,
+   "username": "qgroup",
+   "password": "ZvNlmzArhdmTfYMB+fPlqg==",
+   "remotePath": "/var/www/qbl/",
+   "uploadOnSave": false,
+   "useTempFile": false,
+   "openSsh": false
+}
+
+{
+   "name": "abl HRM",
+   "host": "27.147.217.132",
+   "protocol": "sftp",
+   "port": 22,
+   "username": "qgroup",
+   "password": "ZvNlmzArhdmTfYMB+fPlqg==",
+   "remotePath": "/var/www/abl/",
+   "uploadOnSave": false,
+   "useTempFile": false,
+   "openSsh": false
+}
+
+
+  // "host": "27.147.217.132",
+    // "user": "qgroup",
+    // "password": "ZvNlmzArhdmTfYMB+fPlqg==",
+    // "remote_path": "/var/www/docker_projects/hrm_8/",
+    // "remote_path": "/var/www/qil/",
+
+    // "remote_path": "/var/www/qal/",
+    // "remote_path": "/var/www/qbl/",
+    // "remote_path": "/var/www/abl/",
+
+
+  //  "remote_path": "/var/www/docker_projects/hrm_8/",  eta qial project path db connect qil_hrm_8
+  //  abl is qppl

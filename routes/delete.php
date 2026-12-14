@@ -267,6 +267,9 @@ Route::group(['middleware' => 'auth'], function () {
 	Route::get('last_promotion_create',		    'TransferAndPromotionController@last_promotion_create');
 	Route::post('last_promotion_list_data',	    'TransferAndPromotionController@last_promotion_list_data');
 	Route::post('last_promotion_data_submit',	'TransferAndPromotionController@last_promotion_data_submit');
+	Route::post('last_promotion_edit_data',	    'TransferAndPromotionController@last_promotion_edit_data');
+	Route::post('last_promotion_data_update',	'TransferAndPromotionController@last_promotion_data_update');
+	Route::get('last_promotion_delete/{id}',	'TransferAndPromotionController@last_promotion_delete');
 
 
     Route::resource('reporting_boss_change',		'ReportingBossChangeController');

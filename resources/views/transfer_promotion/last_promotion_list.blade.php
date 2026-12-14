@@ -22,7 +22,7 @@
 	</div>
 
       <div class="col-lg-3 col-md-3 col-xs-12 form-group" >
-            <button type="button" class=" btn btn-sm button pull-left btn-flat btn-success" data-toggle="modal" data-target="#modal_create_file_type" style="font-size: 12px; font-weight: bold;">Create New</button>
+            <button type="button" id="create_new_btn" class=" btn btn-sm button pull-left btn-flat btn-success" data-toggle="modal" data-target="#modal_create_file_type" style="font-size: 12px; font-weight: bold;">Create New</button>
       </div>
 
 
@@ -64,12 +64,14 @@
 					<thead>
 						<tr>
 							<th style="width: 5%"></th>
-							<th style="width: 20%">Name</th>
-              <th style="width: 15%">Promotion Date</th>
-							<th style="width: 10%">Unique Code</th>
-							<th style="width: 15%">Location</th>
-              <th style="width: 15%">Department</th>
-              <th style="width: 20%">Designation</th>
+							<th style="width: 18%">Name</th>
+              <th style="width: 12%">Promotion Date</th>
+							<th style="width: 8%">Unique Code</th>
+							<th style="width: 12%">Location</th>
+              <th style="width: 13%">Department</th>
+              <th style="width: 16%">Designation</th>
+              <th style="width: 8%">Edit</th>
+              <th style="width: 8%">Delete</th>
               <!-- <th style="width: 8%">Joining Date</th> -->
               <!-- <th style="width: 8%">Confirmation Date</th> -->
               <!-- <th style="width: 8%">New Location</th> -->
@@ -94,6 +96,7 @@
 <!-- script -->
 @section('script')
 <script src="{{asset('plugins/jQuery/jquery-2.2.3.min.js')}}"></script>
+<script src="{{asset('bootstrap/js/bootstrap.min.js')}}"></script>
 <script src="{{asset('plugins/datatables/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('plugins/datatables/dataTables.bootstrap.min.js')}}"></script>
 <script src="{{asset('plugins/daterangepicker/daterangepicker.js')}}"></script>
@@ -105,6 +108,7 @@
 <script>
 $(document).ready(function($) {
 
+    $.fn.modal.Constructor.prototype.enforceFocus = function () {};
 
     var $employee = $('#employee_name').select2({
       placeholder: 'Enter an Employee Name',
@@ -237,6 +241,16 @@ $(document).ready(function($) {
               { "data": "location_name" },                     
               { "data": "depertment_name" }, 
               { "data": "alis" }, 
+              { "data": "Link",
+                "mRender": function (data, type, full) {
+                  return '<a href="javascript:void(0)" data-id="'+full.id+'" class="edit_promotion btn btn-info btn-sm btn-flat"><span class="glyphicon glyphicon-edit"></span> Edit</a>';
+                }
+              },
+              { "data": "Link",
+                "mRender": function (data, type, full) {
+                  return '<a href="{{URL::to('/')}}/last_promotion_delete/'+full.id+'" onclick="return confirm(\'Do you really want to DELETE?\');" class="btn btn-danger btn-sm btn-flat"><span class="glyphicon glyphicon-trash"></span> Delete</a>';
+                }
+              },
               // { "data": "joining_date" }, 
               // { "data": "confirmation_date" }, 
               // { "data": "newlocation_name" }, 
@@ -255,6 +269,39 @@ $(document).ready(function($) {
 
         dataLoad();
 
+    $('#create_new_btn').on('click', function(){
+        $('#last_promotion_id').val('');
+        $('#promotion_date').datepicker('update', "{{date('d-m-Y')}}");
+        $('#employee_name').val(null).trigger('change');
+        $('#department').val('');
+        $('#designation').val('');
+        $('#last_promotion_form').attr('action', "{{URL::to('/')}}/last_promotion_data_submit");
+        $('#modal_title').text('Create Last Promotion');
+    });
+
+    $('#list_table').on('click', '.edit_promotion', function(){
+        var id = $(this).data('id');
+        $.ajax({
+            type:   'POST',
+            url :   "{{URL::to('/')}}/last_promotion_edit_data",
+            headers:{
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            "data":   { id : id },
+            dataType: 'json',
+            success: function(data) {
+                $('#last_promotion_id').val(data.id);
+                $('#promotion_date').datepicker('update', data.promotion_date);
+                var option = new Option(data.employee_name, data.hrm_employee_id, true, true);
+                $('#employee_name').append(option).trigger('change');
+                $('#department').val(data.depertment_name);
+                $('#designation').val(data.alis);
+                $('#last_promotion_form').attr('action', "{{URL::to('/')}}/last_promotion_data_update");
+                $('#modal_title').text('Edit Last Promotion');
+                $('#modal_create_file_type').modal('show');
+            }
+        });
+    });
 
 });
 
@@ -266,12 +313,14 @@ $(document).ready(function($) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
+        <h4 class="modal-title" id="modal_title">Create Last Promotion</h4>
         <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
       </div>
       
-      <form  action="{{ URL::to('last_promotion_data_submit') }}" class="form-horizontal" method="post" enctype="multipart/form-data">
+      <form  action="{{ URL::to('last_promotion_data_submit') }}" id="last_promotion_form" class="form-horizontal" method="post" enctype="multipart/form-data">
 
         {{ csrf_field() }}
+        <input type="hidden" name="last_promotion_id" id="last_promotion_id" value="">
         <div class="modal-body">
           
           <div class="row">  

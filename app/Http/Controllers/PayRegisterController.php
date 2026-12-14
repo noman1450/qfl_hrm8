@@ -106,12 +106,17 @@ class PayRegisterController extends Controller
 
         }
 
+        if ($request->filled('employee_type')) {
+            $ids = array_map('intval', (array) $request->employee_type);
+            $condition .= ' AND b.hrm_employment_status_id IN (' . implode(',', $ids) . ')';
+        }
+
         if($request->hrm_salary_generate_master_id==null){
             $hrm_salary_generate_master_id = 0;
         }else{
             $hrm_salary_generate_master_id = $request->hrm_salary_generate_master_id;
         }
-
+        //  dd($request->all());
 
 
         $data   = DB::select("SELECT
@@ -929,6 +934,7 @@ class PayRegisterController extends Controller
         $validator = Validator::make($request->all(), [
             'hrm_job_info_id'     => 'required',
         ]);
+        // dd($request->all());
 
         if ($validator->fails()) {
             $error = $validator->errors();
@@ -964,11 +970,11 @@ class PayRegisterController extends Controller
                 // $insert->hrm_employee_job_info_id = $find_data->hrm_employee_job_info_id;
 
                 $insert->day_of_month             = $insert->day_of_month;
-                // $insert->total_present            = $insert->total_present;
+                $insert->total_present            = $request->total_present;
                 $insert->salary_genarate_type     = 1;
                 $insert->users_id                 = $user_id;
                 // $insert->hrm_employee_salary_id   = $find_data->hrm_employee_salary_id;
-                // $insert->amount                   = $insert->amount;
+                $insert->amount                   = $insert->amount;
                 $insert->apply_for                = 1;
                 $insert->payment_mode             = $request->payment_mode;
                 $insert->account_no               = $request->account_no;
@@ -979,6 +985,8 @@ class PayRegisterController extends Controller
                 $insert->note                     = $request->note;
                 $insert->accounts_code            = $request->accounts_code;
                 $insert->save();
+
+                // dd($insert );
 
                 DB::UPDATE("UPDATE hrm_loan_ledger
                             JOIN(SELECT
