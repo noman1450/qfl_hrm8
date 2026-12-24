@@ -65,7 +65,7 @@ class ReportsController extends Controller
 
         $default_user_location = DB::select("SELECT b.id,b.location_name FROM `user_location` a JOIN hrm_location b ON a.`hrm_location_id`=b.id and a.`users_id`= $userid AND a.`default_location`=1");
 
-        $location = DB::select("SELECT a.id,a.location_name FROM hrm_location a JOIN user_location b ON a.id=b.hrm_location_id AND b.users_id = $userid");
+        $location = DB::select("SELECT a.id,a.location_name FROM hrm_location a JOIN user_location b ON a.id=b.hrm_location_id AND b.users_id = $userid AND valid = 1");
 
 
 
@@ -567,7 +567,7 @@ class ReportsController extends Controller
         );
 
 
-        $report_path = Config::get('configaration.report_path').'hrm_man_power';
+        $report_path = Config::get('configaration.report_path').'hrm_man_power_latest';
 
 
         $report      = $jasper_server->reportService()->runReport($report_path, "pdf",null,null,$controls);
@@ -2957,7 +2957,7 @@ public function bonus_topSheet (Request $request)
             // $current_month  = " AND a.hrm_month_id=". $month . " AND a.year_id=". $year . " " ;
             // $previous_month = " AND  a.hrm_month_id=". $previousM . " AND a.year_id=". $previousY . "";
 
-            $report_path   = Config::get('configaration.report_path').'hrm_monthly_ot_top_sheet';
+            $report_path   = Config::get('configaration.report_path').'hrm_monthly_ot_top_sheet_latest';
             $title =  "O.T Top Sheet Month of ".$month_name."- $year ";
         }elseif($request->report_for==3){
 
@@ -4683,7 +4683,7 @@ public function bonus_topSheet (Request $request)
 
         return DB::select("SELECT $outerSelect
                             FROM (
-                                SELECT 
+                                SELECT
                                     aa.hrm_location_id,
                                     aa.location_name,
                                     aa.hrm_employee_id,
@@ -4698,7 +4698,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 1. Contractual Worker (Status ID = 4)       */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -4717,13 +4717,13 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_salary_head c ON b.hrm_salary_head_id = c.id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -4741,7 +4741,7 @@ public function bonus_topSheet (Request $request)
                                     JOIN pay_register_cw b ON ap.id = b.pay_register_id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
@@ -4750,7 +4750,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 2. Regular Employees (Status NOT IN 3, 4)   */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -4771,16 +4771,16 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
                                     JOIN hrm_employee_salary m ON m.hrm_employee_job_info_id = a.id
-                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id 
+                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id
                                     JOIN hrm_employee_leveling_details p ON p.hrm_salary_grade_id = o.hrm_salary_grade_id AND p.valid = 1
                                     JOIN hrm_employee_leveling_master q ON q.id = p.hrm_employee_leveling_master_id AND q.valid = 1
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -4799,10 +4799,10 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
                                     JOIN hrm_employee_salary m ON m.hrm_employee_job_info_id = a.id
-                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id 
+                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id
                                     JOIN hrm_employee_leveling_details p ON p.hrm_salary_grade_id = o.hrm_salary_grade_id AND p.valid = 1
                                     JOIN hrm_employee_leveling_master q ON q.id = p.hrm_employee_leveling_master_id AND q.valid = 1
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
@@ -4811,7 +4811,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 3. Casual Worker (Status ID = 3)            */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -4830,13 +4830,13 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_salary_head c ON b.hrm_salary_head_id = c.id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -4854,7 +4854,7 @@ public function bonus_topSheet (Request $request)
                                     JOIN pay_register_cw b ON ap.id = b.pay_register_id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
                                 ) aa
@@ -4867,7 +4867,7 @@ public function bonus_topSheet (Request $request)
     }
 
     private function getCostToTheCompanyDataOld($monthFrom, $monthTo, $locationCondition, $durationFrom, $durationTo){
-        return DB::select("SELECT 
+        return DB::select("SELECT
                                 yyy.level_name,
                                 yyy.hrm_location_id,
                                 yyy.location_name,
@@ -4879,15 +4879,15 @@ public function bonus_topSheet (Request $request)
                                 SUM(yyy.transport_outOfPocket) AS transport_outOfPocket,
                                 COUNT(DISTINCT yyy.hrm_employee_id) AS NoOfEmployee,
                                 SUM(
-                                    IFNULL(yyy.gross_salary, 0) + 
-                                    IFNULL(yyy.two_festival_bonus, 0) + 
-                                    IFNULL(yyy.pf_contribution, 0) + 
-                                    IFNULL(yyy.transport_outOfPocket, 0) + 
-                                    IFNULL(yyy.houseRent_allowance, 0) + 
+                                    IFNULL(yyy.gross_salary, 0) +
+                                    IFNULL(yyy.two_festival_bonus, 0) +
+                                    IFNULL(yyy.pf_contribution, 0) +
+                                    IFNULL(yyy.transport_outOfPocket, 0) +
+                                    IFNULL(yyy.houseRent_allowance, 0) +
                                     IFNULL(yyy.fixed_allowance, 0)
                                 ) AS existing_cost
                             FROM (
-                                SELECT 
+                                SELECT
                                     aa.hrm_location_id,
                                     aa.location_name,
                                     aa.hrm_employee_id,
@@ -4902,7 +4902,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 1. Contractual Worker (Status ID = 4)       */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -4921,13 +4921,13 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_salary_head c ON b.hrm_salary_head_id = c.id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -4945,7 +4945,7 @@ public function bonus_topSheet (Request $request)
                                     JOIN pay_register_cw b ON ap.id = b.pay_register_id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
@@ -4954,7 +4954,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 2. Regular Employees (Status NOT IN 3, 4)   */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -4975,16 +4975,16 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
                                     JOIN hrm_employee_salary m ON m.hrm_employee_job_info_id = a.id
-                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id 
+                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id
                                     JOIN hrm_employee_leveling_details p ON p.hrm_salary_grade_id = o.hrm_salary_grade_id AND p.valid = 1
                                     JOIN hrm_employee_leveling_master q ON q.id = p.hrm_employee_leveling_master_id AND q.valid = 1
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -5003,10 +5003,10 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
                                     JOIN hrm_employee_salary m ON m.hrm_employee_job_info_id = a.id
-                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id 
+                                    JOIN hrm_salary_grade_master o ON o.id = m.hrm_salary_grade_master_id
                                     JOIN hrm_employee_leveling_details p ON p.hrm_salary_grade_id = o.hrm_salary_grade_id AND p.valid = 1
                                     JOIN hrm_employee_leveling_master q ON q.id = p.hrm_employee_leveling_master_id AND q.valid = 1
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
@@ -5015,7 +5015,7 @@ public function bonus_topSheet (Request $request)
                                     /* ========================================== */
                                     /* 3. Casual Worker (Status ID = 3)            */
                                     /* ========================================== */
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         IF(c.id = 1, b.actual_amount, 0) AS basic_salary,
@@ -5034,13 +5034,13 @@ public function bonus_topSheet (Request $request)
                                     JOIN hrm_salary_head c ON b.hrm_salary_head_id = c.id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for IN (1, 2)
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
 
                                     UNION ALL
 
-                                    SELECT 
+                                    SELECT
                                         l.id AS hrm_location_id,
                                         a.hrm_employee_id,
                                         0 AS basic_salary,
@@ -5058,7 +5058,7 @@ public function bonus_topSheet (Request $request)
                                     JOIN pay_register_cw b ON ap.id = b.pay_register_id
                                     JOIN hrm_employee e ON a.hrm_employee_id = e.id
                                     JOIN hrm_location l ON a.hrm_location_id = l.id
-                                    WHERE ap.salary_genarate_type <> 0 
+                                    WHERE ap.salary_genarate_type <> 0
                                     AND ap.apply_for = 3
                                     AND CONCAT(ap.year_id, LPAD(ap.hrm_month_id, 2, '0')) BETWEEN '$monthFrom' AND '$monthTo' $locationCondition
                                 ) aa
