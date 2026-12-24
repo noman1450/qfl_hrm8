@@ -112,6 +112,27 @@ class SalaryIncrementController extends Controller
         $amount      = $request->amount;
         $amount_type = $request->amount_type;
 
+        $eff_date = date('Y-m-d');
+        if (!empty($request->date_from)) {
+            $segs = explode('-', str_replace('/', '-', trim($request->date_from)));
+            if (count($segs) == 3) {
+                list($a, $b, $y) = [(int) $segs[0], (int) $segs[1], (int) $segs[2]];
+                if (checkdate($b, $a, $y)) {          // dd-mm-yyyy
+                    $d = $a;
+                    $m = $b;
+                } elseif (checkdate($a, $b, $y)) {    // mm-dd-yyyy
+                    $d = $b;
+                    $m = $a;
+                } else {
+                    $m = 0;
+                }
+                if ($m >= 1 && $m <= 12 && $y >= 1900) {
+                    $eff_date = sprintf('%04d-%02d-01', $y, $m);
+                }
+            }
+        }
+        $eff_date = Carbon::parse($eff_date)->format('Y-m-d');
+
         if ($amount_type == 1) {
             $type = '%';
         } else {
@@ -127,7 +148,8 @@ class SalaryIncrementController extends Controller
                                     aa.salary_amount,
                                     aa.joining_date,
                                     aa.amount,
-                                    IFNULL(aa.last_increment_note, '-') AS last_increment_note,
+                                    aa.last_increment_date,
+                                    aa.last_increment_amount,
                                     aa.grade_name,
                                     aa.hrm_salary_grade_id,
                                     if(right(aa.increment_amount,2)<50 , aa.increment_amount-right(aa.increment_amount,2) , aa.increment_amount + (100- right(aa.increment_amount,2)) ) as increment_amount
@@ -154,11 +176,7 @@ class SalaryIncrementController extends Controller
 
                                       (
                                         SELECT
-                                            CONCAT(
-                                               ' Date ', IFNULL(DATE_FORMAT(si.effective_date, '%d-%m-%Y'), ''),
-                                                ' | Amount: ',
-                                                IFNULL((sidt.new_salary_amount - sidt.salary_amount), 0)
-                                            )
+                                            si.effective_date
                                         FROM hrm_salary_increment si
                                         JOIN hrm_salary_increment_details sidt
                                             ON si.id = sidt.hrm_salary_increment_id
@@ -166,10 +184,25 @@ class SalaryIncrementController extends Controller
                                             ON sidt.hrm_employee_job_info_id = ji.id
                                         WHERE ji.hrm_employee_id = a.id
                                           AND si.status = 2
-                                          AND si.effective_date < CURDATE()
+                                          AND si.effective_date < '$eff_date'
                                         ORDER BY si.effective_date DESC
                                         LIMIT 1
-                                    ) AS last_increment_note
+                                    ) AS last_increment_date,
+
+                                      (
+                                        SELECT
+                                            (sidt.new_salary_amount - sidt.salary_amount)
+                                        FROM hrm_salary_increment si
+                                        JOIN hrm_salary_increment_details sidt
+                                            ON si.id = sidt.hrm_salary_increment_id
+                                        JOIN hrm_employee_job_info ji
+                                            ON sidt.hrm_employee_job_info_id = ji.id
+                                        WHERE ji.hrm_employee_id = a.id
+                                          AND si.status = 2
+                                          AND si.effective_date < '$eff_date'
+                                        ORDER BY si.effective_date DESC
+                                        LIMIT 1
+                                    ) AS last_increment_amount
 
                                     FROM
                                         hrm_employee a
@@ -196,11 +229,53 @@ class SalaryIncrementController extends Controller
                                         hrm_salary_grade i ON i.id = h.hrm_salary_grade_id
                                             $condition
 
-                                ) aa
-                                ORDER BY aa.priority ASC
-                            ");
+                                 ) aa
+                                 ORDER BY aa.priority ASC
+                             ");
+
+        foreach ($data as $row) {
+            $built                        = $this->buildLastIncrementNote($row, $eff_date);
+            $row->last_increment_note     = $built['note'];
+            $row->last_increment_duration = $built['duration'];
+        }
 
         return json_encode(array('data' => $data));
+    }
+
+    private function buildLastIncrementNote($row, $eff_date)
+    {
+        if (empty($row->last_increment_date)) {
+            if (empty($row->joining_date)) {
+                return array('note' => '-', 'duration' => '');
+            }
+
+            $duration = $this->formatDuration(Carbon::parse($row->joining_date), Carbon::parse($eff_date));
+
+            return array('note' => '-', 'duration' => $duration);
+        }
+
+        $duration = $this->formatDuration(Carbon::parse($row->last_increment_date), Carbon::parse($eff_date));
+        $amount   = $row->last_increment_amount !== null ? $row->last_increment_amount : 0;
+        $note     = 'Date ' . Carbon::parse($row->last_increment_date)->format('d-m-Y') . ' | Amount: ' . $amount;
+
+        return array('note' => $note, 'duration' => $duration);
+    }
+
+    private function formatDuration($from, $to)
+    {
+        $diff  = $from->diff($to);
+        $parts = [];
+        if ($diff->y > 0) {
+            $parts[] = $diff->y . ($diff->y == 1 ? ' year' : ' years');
+        }
+        if ($diff->m > 0) {
+            $parts[] = $diff->m . ($diff->m == 1 ? ' month' : ' months');
+        }
+        if (empty($parts)) {
+            $parts[] = '0 months';
+        }
+
+        return implode(' ', $parts);
     }
 
 
