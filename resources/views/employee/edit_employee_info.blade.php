@@ -577,8 +577,7 @@
                     </div>
                     </div>
                 </div>
-                                                                    <div id="alert-danger"></div>
-            <div id="alert-success"></div>
+
             </form>
 
         </div>
@@ -587,7 +586,6 @@
     </div>
 @endsection
 @section('script')
-
 <script src="{{asset('plugins/input-mask/jquery.inputmask.js')}}"></script>
 <script src="{{asset('plugins/input-mask/jquery.inputmask.date.extensions.js')}}"></script>
 <script src="{{asset('plugins/input-mask/jquery.inputmask.extensions.js')}}"></script>
@@ -978,42 +976,55 @@ $('#plant_name').select2({
 
 
 
+    function showError(text) {
+        bootoast({
+            message: text,
+            type: 'danger',
+            position: 'top-right',
+            timeout: 2000
+        });
+    }
+
+    function showSuccess(text) {
+        bootoast({
+            message: text,
+            type: 'success',
+            position: 'top-right',
+            timeout: 2000
+        });
+    }
+
     $( "#frm_money_receipt" ).submit(function(event){
       	event.preventDefault();
-
-        if(confirm('Do you want to submit?')){
-          var formData   = new FormData(this),
-          url         = $(this).attr( "action" );
-          token       = $("[name='_token']").val();
-          $.ajax({
-                type:'POST',
-                url: $(this).attr('action'),
-                data: formData,
-                cache:false,
-                contentType: false,
-                processData: false,
-          })
-          .done(function(data) {
-              console.log(data);
-              if(data['success']) {
-                var erreurs ='<div class="alert alert-success"><ul>';
-                    erreurs += '<li>'+data.messages+'</li>';
-                    erreurs += '</ul></div>';
-                $('#alert-success').html(erreurs);
-                $('#alert-success').show(0).delay(1000).hide(0);
-              }else{
-                  var erreurs ='<div class="alert alert-danger"><ul>';
-                  $.each(data.errors, function(i,error){
-                      erreurs += '<li>'+error+'</li>';
-                  });
-                  erreurs += '</ul></div>';
-                  $('#alert-danger').html(erreurs);
-                  $('#alert-danger').show(0).delay(1000).hide(0);
-              }
-          });
-        }else{
-          return;
-        }
+        if (!confirm('Do you want to submit?')) return;
+        var form = this;
+        var formData = new FormData(form);
+        $.ajax({
+            type:'POST',
+            url: $(form).attr('action'),
+            data: formData,
+            cache:false,
+            contentType: false,
+            processData: false
+        }).done(function(data) {
+            if(data['success']) {
+                showSuccess(data.messages || 'Saved successfully.');
+            } else {
+                var msg = '';
+                if (data.errors) {
+                    $.each(data.errors, function(i,error){ msg += error + '<br>'; });
+                } else if (data.messages) {
+                    msg = data.messages;
+                } else {
+                    msg = 'Something went wrong.';
+                }
+                showError(msg);
+            }
+        }).fail(function(xhr){
+            var msg = 'Something went wrong.';
+            if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+            showError(msg);
+        });
     });
 
 
@@ -1021,40 +1032,33 @@ $('#plant_name').select2({
 
     $( "#frm_employee_info" ).submit(function(event){
       	event.preventDefault();
-
-        if(confirm('Do you want to submit?')){
-          var $form   = $( this ),
-          url         = $form.attr( "action" );
-          token       = $("[name='_token']").val();
-          $.ajax({
-            type        : 'POST', // define the type of HTTP verb we want to use (POST for our form)
-            url         : url, // the url where we want to POST
-            data        : $form.serialize(),
-            dataType    : 'json', // what type of data do we expect back from the server
-            encode      : true,
-            _token      : token
-          })
-          .done(function(data) {
-              console.log(data);
-              if(data['success']) {
-                var erreurs ='<div class="alert alert-success"><ul>';
-                    erreurs += '<li>'+data.messages+'</li>';
-                    erreurs += '</ul></div>';
-                $('#alert-success').html(erreurs);
-                $('#alert-success').show(0).delay(1000).hide(0);
-              }else{
-                  var erreurs ='<div class="alert alert-danger"><ul>';
-                  $.each(data.errors, function(i,error){
-                      erreurs += '<li>'+error+'</li>';
-                  });
-                  erreurs += '</ul></div>';
-                  $('#alert-danger').html(erreurs);
-                  $('#alert-danger').show(0).delay(1000).hide(0);
-              }
-          });
-        }else{
-          return;
-        }
+        if (!confirm('Do you want to submit?')) return;
+        var $form = $(this);
+        $.ajax({
+            type: 'POST',
+            url: $form.attr("action"),
+            data: $form.serialize(),
+            dataType: 'json',
+            encode: true
+        }).done(function(data) {
+            if(data['success']) {
+                showSuccess(data.messages || 'Saved successfully.');
+            } else {
+                var msg = '';
+                if (data.errors) {
+                    $.each(data.errors, function(i,error){ msg += error + '<br>'; });
+                } else if (data.messages) {
+                    msg = data.messages;
+                } else {
+                    msg = 'Something went wrong.';
+                }
+                showError(msg);
+            }
+        }).fail(function(xhr){
+            var msg = 'Something went wrong.';
+            if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+            showError(msg);
+        });
     });
 
 

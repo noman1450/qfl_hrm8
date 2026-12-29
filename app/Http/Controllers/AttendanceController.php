@@ -58,7 +58,7 @@ class AttendanceController extends Controller
             } catch (\Exception $e) {
                 DB::rollback();
                 $message = $e->getMessage();
-            } 
+            }
         }
 
         return redirect()->back();
@@ -218,146 +218,31 @@ class AttendanceController extends Controller
         DB::beginTransaction();
         try {
             $insert = [];
-           
+
             //START ZK Native software data processing
             // <<=========================================================================================================================
-            // if($request->hrm_device_information_id==1){
-
-          
-            //     if($check_data[1]=='Department'){
-
-            //         $count_row=count($filedata);
-            //         unset($filedata[0]);
-            //         unset($filedata[1]);
-            //         // dd( $count_row);
-                   
-            //         if (!empty($count_row)){
-            //             foreach ($filedata as $keys ) {
-            //                 $trimmed_array=(array_map('trim',array_filter(explode(' ',$keys))));
-                           
-            //                 $arra = array();
-            //                 foreach ($trimmed_array as $i => $value) {
-            //                     $arra[] = $value;
-            //                 }
-                           
-            //                 if (!empty($arra)) {
-            //                     $ampm = $arra[5];
-                               
-            //                     if($ampm=='PM') {
-            //                        $punchtime = date("H:i:s", strtotime("$arra[4] PM"));
-            //                     } else {
-            //                        $punchtime = date("H:i:s", strtotime("$arra[4] AM"));
-            //                     }
-
-            //                     // dd($punchtime);
-
-            //                     $employee_code      = $arra[2];
-            //                     $punch_date         = date('Y-m-d', strtotime(str_replace('/', '-',$arra[3])));
-            //                     $punch_time         = $punchtime;
-            //                     // $device_no          = $arra[6];
-            //                     $device_no          = 1;
-            //                     $is_new             = 1;
-            //                     $data_from          = 1;
-            //                     $hrm_location_id    = $request->location_id;
-                               
-                               
-            //                     $employee_id        = DB::select("SELECT b.hrm_employee_id FROM hrm_employee_card_code a JOIN hrm_employee_job_info b
-            //                                                     ON a.hrm_employee_job_info_id = b.id
-            //                                                     and a.card_code='$employee_code' and b.hrm_location_id= $hrm_location_id
-            //                                                     and b.employee_activity = 1");
-
-            //                     //   $employee_id        = DB::select("SELECT hrm_employee_id FROM hrm_employee_job_info 
-            //                     //                                 where employee_code='$employee_code' and hrm_location_id= $hrm_location_id
-            //                     //                                 and employee_activity = 1");
-
-            //                         // dd($employee_id);
-
-                                                             
-                               
-            //                     $isExitDatabase = null;
-            //                     if (!empty($employee_id)){
-            //                        $hrm_employee_id = $employee_id[0]->hrm_employee_id;
-
-            //                        // $isExitDatabase  = DB::select("SELECT id from hrm_attendance_raw_data  Where punch_date='$punch_date' AND punch_time='$punch_time'  AND hrm_employee_id = $hrm_employee_id AND employee_code = $employee_code and hrm_location_id = $hrm_location_id ");
-
-            //                         $isExitDatabase  = DB::select("SELECT id from hrm_attendance_raw_data  Where punch_date='$punch_date' AND punch_time='$punch_time'  AND hrm_employee_id = $hrm_employee_id AND employee_code = '$employee_code' and hrm_location_id = $hrm_location_id ");
-                                   
-            //                     }
-
-            //                      // dd($isExitDatabase);
-
-            //                     if(isset($arrays[$employee_code][$punch_date])){
-                                  
-            //                         if($arrays[$employee_code][$punch_date]['punch_time'] != $punch_time){
-            //                             if (!empty($employee_id)) {
-                                           
-            //                                 if (empty($isExitDatabase)) {
-            //                                     $insert[] = [
-            //                                         'employee_code'  =>$employee_code,
-            //                                         'punch_date'     =>$punch_date,
-            //                                         'punch_time'     =>$punch_time,
-            //                                         'device_no'      =>$device_no,
-            //                                         'is_new'         =>$is_new,
-            //                                         'data_from'      =>$data_from,
-            //                                         'hrm_employee_id'=>$hrm_employee_id,
-            //                                         'hrm_location_id'=>$hrm_location_id,
-            //                                     ];
-            //                                 }
-            //                             }
-            //                         }
-            //                     } else {
-            //                         if (!empty($employee_id)) {
-
-            //                             if (empty($isExitDatabase)) {
-
-            //                                 $insert[] = [
-            //                                     'employee_code'  =>$employee_code,
-            //                                     'punch_date'     =>$punch_date,
-            //                                     'punch_time'     =>$punch_time,
-            //                                     'device_no'      =>$device_no,
-            //                                     'is_new'         =>$is_new,
-            //                                     'data_from'      =>$data_from,
-            //                                     'hrm_employee_id'=>$hrm_employee_id,
-            //                                     'hrm_location_id'=>$hrm_location_id
-            //                                 ];
-            //                             }
-            //                         }
-            //                     }
-
-            //                     $arrays[$employee_code][$punch_date]['punch_time'] = $punch_time;
-            //                 }
-                           
-            //             }
-                        
-            //         }
-
-            //     }
-            // }
-
-
             if($request->hrm_device_information_id==1){
 
-          
+
                 if($check_data[1]=='Department'){
 
                     $count_row=count($filedata);
                     unset($filedata[0]);
                     unset($filedata[1]);
-                    // dd( $count_row);
-                   
+
+
                     if (!empty($count_row)){
-                        foreach ($filedata as $index=> $keys ) {
+                        foreach ($filedata as $keys ) {
                             $trimmed_array=(array_map('trim',array_filter(explode(' ',$keys))));
-                           
+
                             $arra = array();
                             foreach ($trimmed_array as $i => $value) {
                                 $arra[] = $value;
                             }
-                           
-                           
+
                             if (!empty($arra)) {
                                 $ampm = $arra[5];
-                                
+
                                 if($ampm=='PM') {
                                    $punchtime = date("H:i:s", strtotime("$arra[4] PM"));
                                 } elseif($ampm=='AM') {
@@ -376,20 +261,21 @@ class AttendanceController extends Controller
                                 $is_new             = 1;
                                 $data_from          = 1;
                                 $hrm_location_id    = $request->location_id;
-                               
+
+
                                 $employee_id        = DB::select("SELECT b.hrm_employee_id FROM hrm_employee_card_code a JOIN hrm_employee_job_info b
                                                                 ON a.hrm_employee_job_info_id = b.id
                                                                 and a.card_code='$employee_code' and b.hrm_location_id= $hrm_location_id
                                                                 and b.employee_activity = 1");
 
-                                //   $employee_id        = DB::select("SELECT hrm_employee_id FROM hrm_employee_job_info 
+                                //   $employee_id        = DB::select("SELECT hrm_employee_id FROM hrm_employee_job_info
                                 //                                 where employee_code='$employee_code' and hrm_location_id= $hrm_location_id
                                 //                                 and employee_activity = 1");
 
                                     // dd($employee_id);
 
-                                                             
-                               
+
+
                                 $isExitDatabase = null;
                                 if (!empty($employee_id)){
                                    $hrm_employee_id = $employee_id[0]->hrm_employee_id;
@@ -397,16 +283,16 @@ class AttendanceController extends Controller
                                    // $isExitDatabase  = DB::select("SELECT id from hrm_attendance_raw_data  Where punch_date='$punch_date' AND punch_time='$punch_time'  AND hrm_employee_id = $hrm_employee_id AND employee_code = $employee_code and hrm_location_id = $hrm_location_id ");
 
                                     $isExitDatabase  = DB::select("SELECT id from hrm_attendance_raw_data  Where punch_date='$punch_date' AND punch_time='$punch_time'  AND hrm_employee_id = $hrm_employee_id AND employee_code = '$employee_code' and hrm_location_id = $hrm_location_id ");
-                                   
+
                                 }
 
                                  // dd($isExitDatabase);
 
                                 if(isset($arrays[$employee_code][$punch_date])){
-                                  
+
                                     if($arrays[$employee_code][$punch_date]['punch_time'] != $punch_time){
                                         if (!empty($employee_id)) {
-                                           
+
                                             if (empty($isExitDatabase)) {
                                                 $insert[] = [
                                                     'employee_code'  =>$employee_code,
@@ -442,20 +328,16 @@ class AttendanceController extends Controller
 
                                 $arrays[$employee_code][$punch_date]['punch_time'] = $punch_time;
                             }
-                           
                         }
-                        
                     }
 
                 }
             }
-
-            
             // dd($insert);
-           
+
             //END ZK Native software data processing
             // ===============================================>>
-          
+
 
 
             // <<===============================================
@@ -622,9 +504,9 @@ class AttendanceController extends Controller
             // ===============================================>>
 
 
-        
+        //  dd($insert);
             if(!empty($insert)) {
-               
+
                 HrmAttendance::insert($insert);
                 $this->DeleteData($hrm_location_id);
                 // return back()->with('success','Insert Record successfully.');
@@ -638,13 +520,13 @@ class AttendanceController extends Controller
 
             DB::commit();
 
-            // $this->recordActivity(
-            //      1,
-            //      'New Attendance Data Upload',
-            //      null,
-            //      $hrm_location_id,
-            //      'hrm_attendance_raw_data'
-            // );
+            $this->recordActivity(
+                 1,
+                 'New Attendance Data Upload',
+                 null,
+                 $hrm_location_id,
+                 'hrm_attendance_raw_data'
+            );
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -729,13 +611,13 @@ class AttendanceController extends Controller
     public function pull_attendance()
     {
           return view('attendance.attendance_data_pull');
-    } 
+    }
 
 
     public function data_sync(Request $request)
     {
 
-         
+
 
             $process_date         = date('Y-m-d', strtotime(str_replace('/', '-',$request->process_date)));
 
@@ -746,7 +628,7 @@ class AttendanceController extends Controller
             //             ->attandanceProcess(
             //                 $keys,
             //                 $process_date,
-            //                 implode(',', $hrm_employee_id) 
+            //                 implode(',', $hrm_employee_id)
             //             );
             // }
             // // dd("Precessed");
@@ -765,14 +647,14 @@ class AttendanceController extends Controller
             ])
             ->get("http://45.112.74.163:8088/iclock/api/transactions/?emp_code=&start_time=$process_date 00:00:00&end_time=$process_date 23:59:59&page_size=12000")['data'];
 
-            $count_row  =  count($data); 
+            $count_row  =  count($data);
             if (!empty($count_row)){
 
                 foreach($data as $keys ) {
 
                            $arra = array();
                            $employee_code      = $keys['emp_code'];
-                           $getInfo = DB::select("SELECT b.hrm_employee_id,b.hrm_location_id FROM hrm_employee_card_code a 
+                           $getInfo = DB::select("SELECT b.hrm_employee_id,b.hrm_location_id FROM hrm_employee_card_code a
                                     JOIN hrm_employee_job_info b
                                     ON a.hrm_employee_job_info_id = b.id
                                     and a.card_code='$employee_code'
@@ -839,7 +721,7 @@ class AttendanceController extends Controller
                         continue ;
                        }
 
-                    
+
                 }
             }
 
@@ -874,14 +756,14 @@ class AttendanceController extends Controller
                 ])->get("http://157.245.108.27/ibs_hrm/api/attendancerawdata?date_from=$process_date 00:00:00&date_to=$process_date 23:59:59&hrm_location_id=269")['data'];
 
 
-            $count_row1  =  count($response); 
+            $count_row1  =  count($response);
             if (!empty($count_row1)){
 
                 foreach($response as $keys ) {
 
                            $arra = array();
                            $employee_code      = $keys['employee_code'];
-                           $getInfo = DB::select("SELECT b.hrm_employee_id,b.hrm_location_id FROM hrm_employee_card_code a 
+                           $getInfo = DB::select("SELECT b.hrm_employee_id,b.hrm_location_id FROM hrm_employee_card_code a
                                     JOIN hrm_employee_job_info b
                                     ON a.hrm_employee_job_info_id = b.id
                                     and a.card_code='$employee_code'
@@ -948,7 +830,7 @@ class AttendanceController extends Controller
                         continue ;
                        }
 
-                    
+
                 }
             }
 
@@ -966,9 +848,9 @@ class AttendanceController extends Controller
 
             // DB::commit();
 
-            
+
             if (($count_row+$count_row1)>0){
-                  
+
                 $location  = HrmLocation::where('valid',1)->pluck('id')->toArray();
                 foreach($location as $keys){
                     $hrm_employee_id  =  HrmEmployeeJobInfo::where('hrm_location_id', $keys)->where('employee_activity','=',1)->pluck('hrm_employee_id')->toArray();
@@ -979,9 +861,9 @@ class AttendanceController extends Controller
                         ->attandanceProcess(
                             $keys,
                             $process_date,
-                            implode(',', $hrm_employee_id) 
+                            implode(',', $hrm_employee_id)
                         );
-                    }                    
+                    }
                 }
             }
 
